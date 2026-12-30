@@ -1,6 +1,6 @@
 // Goes through the plugin in the real Logseq app on Linux, with a local stand-in for the Automatio API.
 import { execFileSync, spawn } from 'node:child_process';
-import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync } from 'node:fs';
 import https from 'node:https';
 import { chromium } from 'playwright-core';
 
@@ -10,8 +10,6 @@ const home = `${work}/home`;
 const plugin = `${home}/.logseq/plugins/logseq-automatio`;
 mkdirSync(plugin, { recursive: true });
 for (const file of ['package.json', 'index.html', 'icon.png', 'dist']) cpSync(file, `${plugin}/${file}`, { recursive: true });
-mkdirSync(`${home}/.logseq/settings`, { recursive: true });
-writeFileSync(`${home}/.logseq/settings/automatio.json`, JSON.stringify({ disabled: false, apiKey: 'test-key' }));
 
 execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', `${work}/key.pem`, '-out', `${work}/cert.pem`, '-days', '2', '-subj', '/CN=automatio.ai'], { stdio: 'ignore' });
 const answer = 'Heating works down to **-25 °C** ([maker](https://example.com/manual)).\n\n## Models\n\n- Small\n  - 3.5 kW\n- Large\n\n## Sources\n\n- [Manual](https://example.com/manual)';

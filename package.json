@@ -10,7 +10,7 @@
   "main": "index.html",
   "scripts": {
     "build": "tsc --noEmit && esbuild src/main.ts --bundle --minify-syntax --format=iife --outfile=dist/main.js",
-    "test": "esbuild src/core.ts src/blocks.ts --format=cjs --outdir=dist-test --out-extension:.js=.cjs && node --test test/"
+    "test": "esbuild src/core.ts src/blocks.ts --format=cjs --outdir=dist-test --out-extension:.js=.cjs && node --test test/*.cjs"
   },
   "logseq": { "id": "automatio", "title": "Automatio", "icon": "./icon.png" },
   "dependencies": { "@logseq/libs": "^0.0.17" },

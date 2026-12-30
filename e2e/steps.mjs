@@ -25,6 +25,17 @@ export default async function steps({ page, shot, calls }) {
 	};
 	const read = async (uuid) => texts(await api('get_block', uuid, { includeChildren: true }));
 
+	// Without a key the settings of the plugin open.
+	await run(block.uuid, 'Automatio: Research');
+	await sleep(2_000);
+	const field = page.locator('.cp__plugins-settings-inner input, .cp__plugins-settings input').first();
+	await field.fill('test-key');
+	await field.blur();
+	await sleep(1_500);
+	await shot('settings');
+	await page.keyboard.press('Escape');
+	await sleep(1_000);
+
 	await run(block.uuid, 'Automatio: Research');
 	await sleep(3_000);
 	await shot('3-working');
@@ -33,6 +44,7 @@ export default async function steps({ page, shot, calls }) {
 	await shot('4-result');
 	const done = await read(block.uuid);
 	console.log('result', done);
+	assert.equal(calls[0].key, 'Bearer test-key');
 	assert.match(calls[0].body.goal, /^How cold can it get for a heat pump\?\n\nResearch this on the web/);
 	assert.ok(done.some((line) => line.includes('-25 °C')) && !done.some((line) => line.includes('is working on this')));
 	assert.ok(done.some((line) => /^ {3}3\.5 kW/.test(line)), 'nested lists stay nested');
