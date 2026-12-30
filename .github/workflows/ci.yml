@@ -1,0 +1,34 @@
+name: CI
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+  real-app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci && npm run build && npm install --no-save playwright-core
+      - name: Get Logseq
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download 2.0.4 -R logseq/logseq -p 'Logseq-linux-x86_64-2.0.4.AppImage' -O app.AppImage
+          chmod +x app.AppImage && ./app.AppImage --appimage-extract > /dev/null
+          ls squashfs-root
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libnss3 libgtk-3-0 libasound2t64 libgbm1 dbus-x11 > /dev/null
+      - run: xvfb-run -a -s "-screen 0 1280x800x24" dbus-run-session -- node e2e/run.mjs "$PWD/squashfs-root/$(ls squashfs-root | grep -ix logseq | head -1)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: pictures, path: e2e-out/*.png }

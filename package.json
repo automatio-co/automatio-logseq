@@ -1,0 +1,18 @@
+{
+  "name": "logseq-automatio",
+  "version": "1.0.0",
+  "description": "Research a question into your blocks with sources, read web pages, and run tasks with an AI agent.",
+  "author": "Automatio",
+  "license": "MIT",
+  "homepage": "https://automatio.ai",
+  "repository": { "type": "git", "url": "git+https://github.com/automatio-co/automatio-logseq.git" },
+  "private": true,
+  "main": "index.html",
+  "scripts": {
+    "build": "tsc --noEmit && esbuild src/main.ts --bundle --minify-syntax --format=iife --outfile=dist/main.js",
+    "test": "esbuild src/core.ts src/blocks.ts --format=cjs --outdir=dist-test --out-extension:.js=.cjs && node --test test/"
+  },
+  "logseq": { "id": "automatio", "title": "Automatio", "icon": "./icon.png" },
+  "dependencies": { "@logseq/libs": "^0.0.17" },
+  "devDependencies": { "esbuild": "^0.25.0", "typescript": "^5.9.3" }
+}
